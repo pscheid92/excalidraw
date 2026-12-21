@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>pscheid92/renovate-config"],
+  "customManagers": [
+    {
+      "description": "The release of alswl's fork the Dockerfile builds, and the commit that tag must point at",
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "ARG EXCALIDRAW_REF=(?<currentValue>\\S+)\\nARG EXCALIDRAW_SHA=(?<currentDigest>[a-f0-9]{40})"
+      ],
+      "depNameTemplate": "alswl/excalidraw",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-fork-b(?<build>\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "A new fork release can change what our patch applies to: rebuild locally (docker build .) before merging, since nothing checks the pull request",
+      "matchDepNames": ["alswl/excalidraw"],
+      "prBodyNotes": [
+        "**Excalidraw fork:** `patches/self-hosted.patch` must still apply. This repository has no pull request CI and merging deploys, so run `docker build .` on the branch first."
+      ]
+    }
+  ]
+}
